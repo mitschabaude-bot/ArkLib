@@ -134,7 +134,7 @@ theorem mcaError_univariatePowers_johnson_le_comparisonEstimate {D : ℕ} {eta :
   refine (mcaError_univariatePowers_johnson_le domain hD hDn heta hℓ ha).trans
     ((min_le_right _ _).trans (ENNReal.ofReal_le_ofReal ?_))
   apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg _)
-  exact mul_le_mul_of_nonneg_left (johnsonExceptionCount_le_comparisonEstimate hD hDn heta ha
+  exact mul_le_mul_of_nonneg_left (johnsonExceptionCount_le_comparisonEstimate hDn heta ha
     (Nat.le_ceil _)) (Nat.cast_nonneg _)
 
 /-- **Johnson powers MCA error for interleaved codes.** The bound of

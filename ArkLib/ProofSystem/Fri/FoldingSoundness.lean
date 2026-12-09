@@ -214,7 +214,7 @@ theorem isLossyMCA_of_lossyFoldingAgreementFailure [Fintype F]
       foldValue_eq_sum_of_foldAuxCoeff_mul_pow_alpha]
     exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
   · by_contra! h
-    exact hbad T' hT' hcard (exists_codeword_agree_of_coefficients domain f hd T' h)
+    exact hbad T' hT' hcard (exists_codeword_agree_of_coefficients domain f T' h)
 
 /-- FRI's single-fold lossy soundness error is bounded by the lossy MCA error, uniformly over
 all agreement sets. -/

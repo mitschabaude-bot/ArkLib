@@ -6,6 +6,7 @@ Authors: Gregor Mitscha-Baude
 module
 
 public import ArkLib.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.Johnson.Agreement
+public import Mathlib.Algebra.Polynomial.Basic
 
 /-!
 # Exact Johnson correlated agreement for power curves in every characteristic
@@ -71,6 +72,7 @@ challenge height `ℓ (h + 1) - 1` instead of `ℓ h`.
 
 namespace ReedSolomon
 
+open scoped Polynomial
 open Polynomial MvPolynomial PolynomialDifferential HiddenDerivative
 open HiddenDerivative.SymbolicReceivedInterpolation
 
@@ -95,10 +97,10 @@ theorem exists_johnson_curve_equation
     (domain : Fin n ↪ F) (values : Fin (ℓ + 1) → Fin n → F)
     (hD : 1 ≤ D) (hDn : D ≤ n - 2) (heta : 0 < eta) (hℓ : 0 < ℓ)
     (hthreshold : johnsonAgreement n D eta * n ≤ A) (hAn : A ≤ n) :
-    ∃ Q : DifferentialPolynomial F[X] 0, Q ≠ 0 ∧
+    ∃ Q : DifferentialPolynomial (Polynomial F) 0, Q ≠ 0 ∧
       CoeffNatDegreeLE Q (ℓ * johnsonH n D eta) ∧
       Q.degreeOf (some 0) ≤ johnsonMu n D eta ∧
-      ∀ z : F, ∀ P : F[X], P.degree < D + 1 →
+      ∀ z : F, ∀ P : Polynomial F, P.degree < D + 1 →
         A ≤ (polynomialAgreementSet domain (powerBatchedWord values z) P).card →
           differentialSpecialization (challengeSpecialization Q z) P = 0 := by
   classical
@@ -111,11 +113,11 @@ theorem exists_johnson_curve_equation
   let h := johnsonH n D eta
   let Xc := johnsonXCutoff n D eta
   let columns := johnsonColumns Xc D μ
-  let w : Fin n → F[X] := fun i ↦ powerBatchedCoordinate fun t ↦ values t i
+  let w : Fin n → Polynomial F := fun i ↦ powerBatchedCoordinate fun t ↦ values t i
   have hw : ∀ i, (w i).natDegree ≤ ℓ := fun i ↦ powerBatchedCoordinate_natDegree_le _
   have hcut : Xc ≤ m * A := johnsonXCutoff_le_mul_agreement heta hthreshold
   have hbudget : 0 < m * A := by
-    have hDA := johnson_degree_succ_le_agreement hD hDlt heta hthreshold
+    have hDA := johnson_degree_succ_le_agreement hDlt heta hthreshold
     have hm := johnsonM_ge_three n D eta
     exact Nat.mul_pos (by omega) (by omega)
   obtain ⟨v, _hv, hvdegree, _hprimitive, hnonzero, hconstraints⟩ :=
@@ -137,7 +139,7 @@ theorem exists_johnson_curve_equation
         simp only [columns, johnsonColumns_totalJetDegree]
         rw [sum_johnsonFinRowWeight_curveSlots, sum_johnsonColumns_curveSlots]
         exact johnson_curve_interpolation_slot_surplus hD hDlt heta ha hℓ)
-  let Q : DifferentialPolynomial F[X] 0 := SourceColumn.interpolant columns v
+  let Q : DifferentialPolynomial (Polynomial F) 0 := SourceColumn.interpolant columns v
   have hvheight : ∀ j, (v j).natDegree ≤ ℓ * h := by
     intro j
     by_cases hz : v j = 0
@@ -145,8 +147,8 @@ theorem exists_johnson_curve_equation
     · have hlt : (v j).natDegree < ℓ * h + 1 - ℓ * totalJetDegree (columns j).exponent :=
         (Polynomial.natDegree_lt_iff_degree_lt hz).mpr (Polynomial.mem_degreeLT.mp (hvdegree j))
       omega
-  refine ⟨Q, ?_, SourceColumn.coeff_interpolant_natDegree_le columns
-    (johnsonColumns_injective Xc D μ) v hvheight, johnsonInterpolant_jetDegree_le v, ?_⟩
+  refine ⟨Q, ?_, SourceColumn.coeff_interpolant_natDegree_le columns v hvheight,
+    johnsonInterpolant_jetDegree_le v, ?_⟩
   · intro hzero
     apply hnonzero (RingHom.id F) 0
     change MvPolynomial.map _ Q = 0
@@ -159,7 +161,7 @@ theorem exists_johnson_curve_equation
           exact_mod_cast (Polynomial.natDegree_lt_iff_degree_lt hPzero).mpr hdegree
         omega
     have hsound := differentialSpecialization_curve_interpolant_eq_zero_of_agreements
-      hDpos (by exact_mod_cast hcut) hbudget (fun i ↦ domain i) w columns
+      (by exact_mod_cast hcut) (fun i ↦ domain i) w columns
       (fun j ↦ johnsonColumns_weightedSupportEligible j) v hconstraints (RingHom.id F) z
       (polynomialAgreementSet domain (powerBatchedWord values z) P) P hPnat
       domain.injective.injOn hagree (by
@@ -187,17 +189,17 @@ theorem exists_johnson_curve_exactPowerAgreement_line_mul
     (hthreshold : johnsonAgreement n D eta * n ≤ A) (hAn : A ≤ n) :
     ∃ exceptional : Finset F,
       (exceptional.card : ℝ) ≤ ℓ * johnsonExceptionCount n D A eta ∧
-      ∀ z ∉ exceptional, ∀ P : F[X], P.degree < D + 1 →
+      ∀ z ∉ exceptional, ∀ P : Polynomial F, P.degree < D + 1 →
         A ≤ (polynomialAgreementSet domain (powerBatchedWord values z) P).card →
         HasExactPowerAgreement domain values (RingHom.id F) (D + 1) z P := by
   classical
   have hDlt : D < n := by omega
-  have hDA := johnson_degree_succ_le_agreement hD hDlt heta hthreshold
+  have hDA := johnson_degree_succ_le_agreement hDlt heta hthreshold
   have hmu := johnsonMu_pos (eta := eta) hD hDlt
   obtain ⟨Q, hQ, hheight, hdegree, hsound⟩ :=
     exists_johnson_curve_equation domain values hD hDn heta hℓ hthreshold hAn
   obtain ⟨ex, hcard, hgood⟩ := exists_baseExceptional_ordinaryPowerEquation domain values Q D
-    (ℓ * johnsonH n D eta) (johnsonMu n D eta) (D + 1) A hQ (by omega) hℓ (by omega) hDA
+    (ℓ * johnsonH n D eta) (johnsonMu n D eta) (D + 1) A hQ (by omega) (by omega) hDA
     hheight hdegree
   rw [ordinaryUnifiedPowerFactorAtOrHeight_of_pos n D ℓ _ _ A (D + 1) hmu,
     ordinaryUnifiedPowerFactorAt_succ_eq n D ℓ _ _ A hDA hAn] at hcard
@@ -227,7 +229,7 @@ theorem exists_johnson_curve_exactPowerAgreement_closed
     ∃ exceptional : Finset F,
       (exceptional.card : ℝ) <
         ℓ * ((8 / 3 : ℝ) * n * johnsonT n D eta ^ 3 / johnsonRhoMinus n D) ∧
-      ∀ z ∉ exceptional, ∀ P : F[X], P.degree < D + 1 →
+      ∀ z ∉ exceptional, ∀ P : Polynomial F, P.degree < D + 1 →
         A ≤ (polynomialAgreementSet domain (powerBatchedWord values z) P).card →
         HasExactPowerAgreement domain values (RingHom.id F) (D + 1) z P := by
   obtain ⟨ex, hcard, hgood⟩ :=

@@ -87,7 +87,7 @@ theorem isLossyMCA_of_lossyInjectFailure [Fintype F] {n k d : ℕ}
   · convert hfold using 2
     exact funext fun x ↦ sum_injectWords domain f k g α x
   · by_contra! hall
-    refine hbad T' hT' hcard ⟨exists_codeword_agree_of_coefficients domain f hd T' fun j ↦ ?_, ?_⟩
+    refine hbad T' hT' hcard ⟨exists_codeword_agree_of_coefficients domain f T' fun j ↦ ?_, ?_⟩
     · have := hall j.castSucc
       simpa only [injectWords, Fin.lastCases_castSucc] using this
     · have := hall (Fin.last _)

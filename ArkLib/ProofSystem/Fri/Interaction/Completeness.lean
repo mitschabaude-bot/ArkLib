@@ -129,7 +129,7 @@ theorem foldWord_mem_code {n k D : ℕ} (hk1 : 1 ≤ k) (hk : k ≤ n) (hD : 0 <
     refine hp.trans_le ?_
     rw [Fintype.card_fin]
     exact_mod_cast min_le_right _ _
-  rw [ProximityGap.foldWord_evalOnPoints hpn]
+  rw [ProximityGap.foldWord_evalOnPoints]
   refine ReedSolomon.mem_code_of_polynomial_of_natDegree_lt_of_eval _ ?_ fun _ => rfl
   refine Polynomial.FoldingPolynomial.polyFold_natDegree_le.trans_lt ?_
   rw [Nat.div_lt_iff_lt_mul (Nat.two_pow_pos k)]
