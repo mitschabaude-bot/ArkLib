@@ -563,7 +563,7 @@ theorem johnson_curve_interpolation_slot_surplus {n D ℓ : ℕ} {eta : ℝ}
     rw [hx2]
     unfold johnsonRhoMinus
     field_simp
-  have hμh : μ ≤ h := johnsonMu_le_H hD hDn
+  have hμh : μ ≤ h := johnsonMu_le_H hDn
   have hμh1 : μ + 1 ≤ h := johnsonMu_add_one_le_H hD hDn heta ha
   have hmz : m ≤ h + 1 := johnsonM_le_H_add_one hD hDn
   have hDX : D * μ < Xc := johnson_D_mul_mu_lt_XCutoff hD hDn
