@@ -117,7 +117,7 @@ theorem weight_le_of_mem_coeff_optionEquivLeft
   have hbound := mem_supportWeightLE.mp hp (m.optionElim h)
     ((mem_support_coeff_optionEquivLeft R).mp hm)
   rw [Finsupp.weight_apply, Finsupp.sum_option_index] at hbound
-  · simpa [Finsupp.weight_apply] using hbound
+  · simpa [Finsupp.weight_apply, Finsupp.applyAddHom_apply] using hbound
   · intro i
     simp
   · intro i c d

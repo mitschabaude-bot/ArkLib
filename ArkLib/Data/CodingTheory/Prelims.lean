@@ -151,7 +151,7 @@ lemma cRank_rank_conversion :
   · simp [Matrix.rank_subsingleton, Matrix.cRank_subsingleton]
   let := hF
   rw[
-    Matrix.rank_eq_finrank_span_cols,
+    ← Matrix.finrank_span_range_col,
     ← Matrix.cRank_toNat_eq_finrank,
     Cardinal.cast_toNat_of_lt_aleph0
   ]
@@ -168,7 +168,7 @@ lemma full_row_rank_via_rank_subLeftFull (h : m ≤ n) :
    let := hF
    intro h_sub_mat_rank
    rw[
-    Matrix.rank_eq_finrank_span_cols,
+    ← Matrix.finrank_span_range_col,
     ← Matrix.cRank_toNat_eq_finrank
    ]
    have h_cRank : U.cRank = ↑m := by
@@ -187,7 +187,7 @@ lemma rank_eq_if_det_ne_zero {U : Matrix (Fin n) (Fin n) F} [IsDomain F] :
     intro h_det
     have h_ind : (LinearIndependent F U.col) := Matrix.linearIndependent_cols_of_det_ne_zero h_det
     rw[
-      Matrix.rank_eq_finrank_span_cols,
+      ← Matrix.finrank_span_range_col,
       finrank_span_eq_card h_ind,
       Fintype.card_fin
     ]
@@ -206,7 +206,7 @@ lemma rank_eq_iff_det_ne_zero {U : Matrix (Fin n) (Fin n) F} :
     ← isUnit_iff_ne_zero,
     ← Matrix.isUnit_iff_isUnit_det,
     ←  Matrix.linearIndependent_col_iff_isUnit,
-    Matrix.rank_eq_finrank_span_cols,
+    ← Matrix.finrank_span_range_col,
     linearIndependent_iff_card_eq_finrank_span,
     Set.finrank
     ]
@@ -214,7 +214,7 @@ lemma rank_eq_iff_det_ne_zero {U : Matrix (Fin n) (Fin n) F} :
 
 /-- The rank of a matrix equals the column rank. -/
 lemma rank_eq_colRank : U.rank = colRank U :=
-  Matrix.rank_eq_finrank_span_cols U
+  (Matrix.finrank_span_range_col U).symm
 
 /-- The row rank of a matrix equals the column rank. -/
 lemma rowRank_eq_colRank : rowRank U = colRank U := by

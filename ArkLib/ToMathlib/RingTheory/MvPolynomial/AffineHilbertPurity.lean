@@ -111,7 +111,7 @@ theorem natDegree_affineHilbertPolynomial_add_one_of_height_eq_one [Finite σ]
   have : Module.Finite B A := hg_fin
   have : FaithfulSMul B A := (faithfulSMul_iff_algebraMap_injective B A).mpr hg_inj
   obtain ⟨a, ha, hQa⟩ := Ideal.exists_prime_under_eq_span_singleton (R := B) Q hJ
-  have hQa' : Q.comap g = Ideal.span {a} := hQa
+  have hQa' : Q.comap g.toRingHom = Ideal.span {a} := hQa
   let e := DoubleQuot.quotQuotEquivQuotOfLEₐ k hPJ
   let child : (B ⧸ Ideal.span {a}) →ₐ[k] MvPolynomial σ k ⧸ J :=
     e.toAlgHom.comp (Ideal.quotientMapₐ Q g hQa'.ge)

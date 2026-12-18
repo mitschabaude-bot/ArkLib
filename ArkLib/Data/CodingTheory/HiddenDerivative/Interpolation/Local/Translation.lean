@@ -71,19 +71,19 @@ def globalPointTranslation (center received : R) :
 @[simp]
 theorem globalPointTranslation_X (center received : R) :
     globalPointTranslation (d := d) center received (X none) = C center + X none := by
-  simp [globalPointTranslation, globalPointTranslationImage]
+  simp [globalPointTranslation, globalPointTranslationImage, bind₁_X_right]
 
 /-- `globalPointTranslation center received` sends `Y₀` to `received + Y₀`. -/
 @[simp]
 theorem globalPointTranslation_Y_zero (center received : R) :
     globalPointTranslation (d := d) center received (X (some 0)) = C received + X (some 0) := by
-  simp [globalPointTranslation, globalPointTranslationImage]
+  simp [globalPointTranslation, globalPointTranslationImage, bind₁_X_right]
 
 /-- `globalPointTranslation center received` fixes `Y_(j+1)`. -/
 @[simp]
 theorem globalPointTranslation_Y_succ (center received : R) (j : Fin d) :
     globalPointTranslation (d := d) center received (X (some j.succ)) = X (some j.succ) := by
-  simp [globalPointTranslation, globalPointTranslationImage]
+  simp [globalPointTranslation, globalPointTranslationImage, bind₁_X_right]
 
 /-! ### Composition -/
 

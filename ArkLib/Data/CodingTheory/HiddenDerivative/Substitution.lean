@@ -110,20 +110,20 @@ def unscaledLocalSubstitution (d : ℕ) (center received : R) :
 @[simp]
 theorem unscaledLocalSubstitution_X (d : ℕ) (center received : R) :
     unscaledLocalSubstitution d center received (X none) = C center + X (localT d) := by
-  simp [unscaledLocalSubstitution, unscaledLocalImage]
+  simp [unscaledLocalSubstitution, unscaledLocalImage, bind₁_X_right]
 
 /-- The unscaled substitution sends `Y₀` to `received + localCorrection d + T E`. -/
 @[simp]
 theorem unscaledLocalSubstitution_Y_zero (d : ℕ) (center received : R) :
     unscaledLocalSubstitution d center received (X (some 0)) =
       C received + localCorrection d + X (localT d) * X (localE d) := by
-  simp [unscaledLocalSubstitution, unscaledLocalImage]
+  simp [unscaledLocalSubstitution, unscaledLocalImage, bind₁_X_right]
 
 /-- The unscaled substitution sends `Y_(j+1)` to the local variable `Y_(j+1)`. -/
 @[simp]
 theorem unscaledLocalSubstitution_Y_succ (d : ℕ) (center received : R) (j : Fin d) :
     unscaledLocalSubstitution d center received (X (some j.succ)) = X (localY j) := by
-  simp [unscaledLocalSubstitution, unscaledLocalImage]
+  simp [unscaledLocalSubstitution, unscaledLocalImage, bind₁_X_right]
 
 /-- The direct unscaled substitution is the composition of the two primitive changes of
 variables. At `Y₀` this is the identity `T (E + localJetSum d) = T E + localCorrection d`. -/
@@ -132,7 +132,8 @@ theorem unscaledLocalSubstitution_eq_rewrite_comp_translate (d : ℕ) (center re
       (rewriteUToE d).comp (translateToU d center received) := by
   apply MvPolynomial.algHom_ext
   rintro (_ | j)
-  · simp [translateToU, translateToUImage, rewriteUToE, rewriteUToEImage, localT]
+  · simp [translateToU, translateToUImage, rewriteUToE, rewriteUToEImage, localT,
+      bind₁_X_right, bind₁_C_right]
   · refine Fin.cases ?_ (fun i => ?_) j
     · simp only [unscaledLocalSubstitution_Y_zero, AlgHom.coe_comp, Function.comp_apply,
         translateToU, translateToUImage, bind₁_X_right, Fin.cases_zero, map_add, map_mul,
@@ -142,6 +143,7 @@ theorem unscaledLocalSubstitution_eq_rewrite_comp_translate (d : ℕ) (center re
         simpa [localT] using T_mul_localJetSum (R := R) d
       rw [mul_add, hcorrection]
       ring
-    · simp [translateToU, translateToUImage, rewriteUToE, rewriteUToEImage, localY]
+    · simp [translateToU, translateToUImage, rewriteUToE, rewriteUToEImage, localY,
+        bind₁_X_right]
 
 end ReedSolomon.HiddenDerivative

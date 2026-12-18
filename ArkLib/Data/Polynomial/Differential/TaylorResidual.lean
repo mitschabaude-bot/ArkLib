@@ -91,7 +91,7 @@ theorem optionEquivLeft_universalTaylorJet (K j : ℕ) :
   intro l _
   by_cases hj : j ≤ l.val
   · simp only [hj, ↓reduceIte, Finsupp.add_apply, Finsupp.single_apply,
-      Option.some_ne_none, zero_add, Finsupp.some_add,
+      Option.some_ne_none, reduceCtorEq, zero_add, Finsupp.some_add,
       Finsupp.some_single_some, Finsupp.some_single_none, add_zero]
     congr 1
     rw [← C_mul_X_eq_monomial, map_natCast]

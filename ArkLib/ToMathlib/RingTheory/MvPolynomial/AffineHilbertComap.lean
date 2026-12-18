@@ -76,8 +76,8 @@ namespace Ideal
 variable {A B : Type*} [CommRing A] [CommRing B]
 
 /-- For a surjective ring map `f`, the pullback of `span {f a}` is `RingHom.ker f ⊔ span {a}`. -/
-theorem comap_span_singleton_of_surjective {F : Type*} [FunLike F A B] [RingHomClass F A B]
-    (f : F) (hf : Function.Surjective f) (a : A) :
+theorem comap_span_singleton_of_surjective
+    (f : A →+* B) (hf : Function.Surjective f) (a : A) :
     (Ideal.span {f a}).comap f = RingHom.ker f ⊔ Ideal.span {a} := by
   rw [← Set.image_singleton, ← Ideal.map_span f, Ideal.comap_map_of_surjective f hf,
     RingHom.ker_eq_comap_bot, sup_comm]
@@ -95,16 +95,18 @@ filtration into that image. -/
 theorem affineHilbertFunction_comap_le_finrank_map (φ : MvPolynomial τ k →ₐ[k] MvPolynomial σ k)
     (I : Ideal (MvPolynomial σ k)) {N : ℕ} (M : Submodule k (MvPolynomial σ k))
     [Module.Finite k M] (hM : ∀ P : MvPolynomial τ k, P.totalDegree ≤ N → φ P ∈ M) :
-    affineHilbertFunction (I.comap φ) N ≤
+    affineHilbertFunction (I.comap φ.toRingHom) N ≤
       Module.finrank k (M.map (Ideal.Quotient.mkₐ k I).toLinearMap) := by
-  let g := Ideal.quotientMapₐ I φ le_rfl
-  let L : quotientDegreeLE (I.comap φ) N →ₗ[k] M.map (Ideal.Quotient.mkₐ k I).toLinearMap :=
+  let g := Ideal.quotientMapₐ (I := I.comap φ.toRingHom) I φ (by rw [AlgHom.toRingHom_eq_coe])
+  let L : quotientDegreeLE (I.comap φ.toRingHom) N →ₗ[k] M.map (Ideal.Quotient.mkₐ k I).toLinearMap :=
     (g.toLinearMap.domRestrict _).codRestrict _ fun x ↦ by
       obtain ⟨p, hp, hpx⟩ := mem_quotientDegreeLE.mp x.2
       rw [LinearMap.domRestrict_apply, AlgHom.toLinearMap_apply, ← hpx]
       exact ⟨_, hM p hp, rfl⟩
   exact LinearMap.finrank_le_finrank_of_injective (f := L) fun x y hxy ↦
-    Subtype.ext (Ideal.quotientMap_injective (congrArg Subtype.val hxy))
+    Subtype.ext (Ideal.quotientMap_injective' (f := (φ : MvPolynomial τ k →+* MvPolynomial σ k))
+      (H := by rw [AlgHom.toRingHom_eq_coe]) (by rw [AlgHom.toRingHom_eq_coe])
+      (congrArg Subtype.val hxy))
 
 /-- Let `g ≠ 0`, let `φ` send every polynomial of total degree at most `N` into the
 finite-dimensional subspace `M`, and let `g * p ∈ M` for every `p ∈ M'`. Then the affine Hilbert
@@ -113,7 +115,7 @@ theorem affineHilbertFunction_comap_span_singleton_add_finrank_le
     (φ : MvPolynomial τ k →ₐ[k] MvPolynomial σ k) {g : MvPolynomial σ k} (hg0 : g ≠ 0) {N : ℕ}
     {M M' : Submodule k (MvPolynomial σ k)} [Module.Finite k M]
     (hM : ∀ P : MvPolynomial τ k, P.totalDegree ≤ N → φ P ∈ M) (hM' : ∀ p ∈ M', g * p ∈ M) :
-    affineHilbertFunction ((Ideal.span {g}).comap φ) N + Module.finrank k M' ≤
+    affineHilbertFunction ((Ideal.span {g}).comap φ.toRingHom) N + Module.finrank k M' ≤
       Module.finrank k M :=
   (Nat.add_le_add_right (affineHilbertFunction_comap_le_finrank_map φ _ M hM) _).trans
     (Submodule.finrank_map_mkₐ_span_singleton_add_le hg0 hM')
@@ -124,7 +126,7 @@ variable [Finite σ] [Finite τ]
 polynomial of natural degree `Nat.card σ`. -/
 theorem natDegree_affineHilbertPolynomial_ker_of_surjective
     (φ : MvPolynomial τ k →ₐ[k] MvPolynomial σ k) (hφ : Function.Surjective φ) :
-    (affineHilbertPolynomial (RingHom.ker φ)).natDegree = Nat.card σ := by
+    (affineHilbertPolynomial (RingHom.ker φ.toRingHom)).natDegree = Nat.card σ := by
   rw [RingHom.ker_eq_comap_bot, natDegree_affineHilbertPolynomial_comap_of_surjective φ hφ,
     natDegree_affineHilbertPolynomial_bot]
 
@@ -134,7 +136,7 @@ hypersurface `span {g}`, `g ≠ 0`, has affine Hilbert polynomial of natural deg
 theorem natDegree_affineHilbertPolynomial_comap_span_singleton_add_one_of_surjective
     (φ : MvPolynomial τ k →ₐ[k] MvPolynomial σ k) (hφ : Function.Surjective φ)
     {g : MvPolynomial σ k} (hg0 : g ≠ 0) (hproper : Ideal.span {g} ≠ ⊤) :
-    (affineHilbertPolynomial ((Ideal.span {g}).comap φ)).natDegree + 1 = Nat.card σ := by
+    (affineHilbertPolynomial ((Ideal.span {g}).comap φ.toRingHom)).natDegree + 1 = Nat.card σ := by
   rw [natDegree_affineHilbertPolynomial_comap_of_surjective φ hφ]
   exact natDegree_affineHilbertPolynomial_span_singleton_add_one hg0 hproper
 
@@ -148,13 +150,13 @@ and `sum_affineDegree_minimalPrimes_le` applies. For `g = 0` the pullback is pri
 theorem sum_affineDegree_minimalPrimes_comap_span_singleton_le_of_surjective
     (φ : MvPolynomial τ k →ₐ[k] MvPolynomial σ k) (hφ : Function.Surjective φ)
     (g : MvPolynomial σ k) :
-    ∑ Q ∈ ((Ideal.span {g}).comap φ).minimalPrimesFinset, affineDegree Q ≤
-      affineDegree ((Ideal.span {g}).comap φ) := by
+    ∑ Q ∈ ((Ideal.span {g}).comap φ.toRingHom).minimalPrimesFinset, affineDegree Q ≤
+      affineDegree ((Ideal.span {g}).comap φ.toRingHom) := by
   obtain ⟨f, rfl⟩ := hφ g
   refine sum_affineDegree_minimalPrimes_le fun Q hQ ↦ ?_
   have hQ' := Ideal.mem_minimalPrimesFinset.mp hQ
   by_cases hf : φ f = 0
-  · have : ((Ideal.span {φ f}).comap φ).IsPrime := by
+  · have : ((Ideal.span {φ f}).comap φ.toRingHom).IsPrime := by
       rw [hf, Ideal.span_singleton_eq_bot.mpr rfl, ← RingHom.ker_eq_comap_bot]
       exact RingHom.ker_isPrime _
     rw [Ideal.minimalPrimes_eq_subsingleton_self] at hQ'
@@ -164,8 +166,10 @@ theorem sum_affineDegree_minimalPrimes_comap_span_singleton_le_of_surjective
     exact absurd (top_le_iff.mp hQ'.1.2) hQ'.1.1.ne_top
   have hJ := natDegree_affineHilbertPolynomial_comap_span_singleton_add_one_of_surjective φ hφ hf
     hproper
-  rw [Ideal.comap_span_singleton_of_surjective φ hφ] at hQ' hJ ⊢
-  have := RingHom.ker_isPrime φ
+  have hcomap_span : (Ideal.span {φ f}).comap φ.toRingHom = RingHom.ker φ.toRingHom ⊔ Ideal.span {f} :=
+    Ideal.comap_span_singleton_of_surjective φ.toRingHom hφ f
+  rw [hcomap_span] at hQ' hJ ⊢
+  have := RingHom.ker_isPrime φ.toRingHom
   have hQd := principalCut_natDegree_affineHilbertPolynomial_add_one
     (fun h ↦ hf (RingHom.mem_ker.mp h)) hQ'
   rw [natDegree_affineHilbertPolynomial_ker_of_surjective φ hφ] at hQd

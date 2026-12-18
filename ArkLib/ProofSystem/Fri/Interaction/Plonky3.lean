@@ -107,7 +107,8 @@ theorem degree_plonky3 {maxLogArity logFinal : ℕ} (ha : 0 < maxLogArity) (d : 
     rw [plonky3, degree, show n - logFinal = 0 by omega, pow_zero, one_mul]
   | fuel + 1, n, heights, hn, hfuel, hfit => by
     by_cases hfin : n ≤ logFinal
-    · rw [plonky3, ite_eq_left hfin, degree, show n - logFinal = 0 by omega, pow_zero, one_mul]
+    · rw [plonky3.eq_def]; dsimp only
+      rw [ite_eq_left hfin, degree, show n - logFinal = 0 by omega, pow_zero, one_mul]
     have h1 := one_le_logArity ha (by omega) hfit
     have h2 := logArity_le maxLogArity logFinal n heights
     have hpow (la r : ℕ) (hla : 1 ≤ la) (hle : la ≤ n - logFinal)
@@ -115,7 +116,8 @@ theorem degree_plonky3 {maxLogArity logFinal : ℕ} (ha : 0 < maxLogArity) (d : 
       rw [hr, ← mul_assoc, ← pow_add]
       congr 2
       omega
-    rw [plonky3, ite_eq_right hfin]
+    rw [plonky3.eq_def]; dsimp only
+    rw [ite_eq_right hfin]
     match heights, hfit, h1, h2 with
     | [], _, h1, h2 =>
       exact hpow _ _ h1 h2 (degree_plonky3 ha d fuel _ [] (by omega) (by omega) (fits_nil _ _))
@@ -136,10 +138,12 @@ theorem arityPos_plonky3 {maxLogArity logFinal : ℕ} (ha : 0 < maxLogArity) :
   | 0, _, _, _ => trivial
   | fuel + 1, n, heights, hfit => by
     by_cases hfin : n ≤ logFinal
-    · rw [plonky3, ite_eq_left hfin]
+    · rw [plonky3.eq_def]; dsimp only
+      rw [ite_eq_left hfin]
       trivial
     have h1 := one_le_logArity ha (by omega) hfit
-    rw [plonky3, ite_eq_right hfin]
+    rw [plonky3.eq_def]; dsimp only
+    rw [ite_eq_right hfin]
     match heights, hfit, h1 with
     | [], _, h1 => exact ⟨h1, arityPos_plonky3 ha fuel _ [] (fits_nil _ _)⟩
     | m :: rest, hfit, h1 =>
@@ -181,7 +185,8 @@ theorem agrees_of_inputsAgree {maxLogArity logFinal : ℕ} (ha : 0 < maxLogArity
     have hfin : ¬ n ≤ logFinal := by omega
     have h1 := one_le_logArity ha (by omega) hfit
     have h2 := logArity_le maxLogArity logFinal n heights
-    rw [plonky3, ite_eq_right hfin] at hin
+    rw [plonky3.eq_def] at hin; dsimp only at hin
+    rw [ite_eq_right hfin] at hin
     match heights, hfit, h1, h2, hin, hm' with
     | m :: rest, hfit, h1, h2, hin, hm' =>
       have h3 := logArity_le_cons maxLogArity logFinal n m rest
@@ -215,11 +220,13 @@ theorem inputsInCode_plonky3 {maxLogArity logFinal : ℕ} (ha : 0 < maxLogArity)
   | 0, _, _, _, _, _, _, _, _ => trivial
   | fuel + 1, n, ω, heights, hn, hfuel, hfit, hω, hin => by
     by_cases hfin : n ≤ logFinal
-    · rw [plonky3, ite_eq_left hfin]
+    · rw [plonky3.eq_def]; dsimp only
+      rw [ite_eq_left hfin]
       trivial
     have h1 := one_le_logArity ha (by omega) hfit
     have h2 := logArity_le maxLogArity logFinal n heights
-    rw [plonky3, ite_eq_right hfin]
+    rw [plonky3.eq_def]; dsimp only
+    rw [ite_eq_right hfin]
     match heights, hfit, h1, h2, hin with
     | [], _, _, h2, _ =>
       exact inputsInCode_plonky3 ha inputs d P hP fuel _ _ [] (by omega) (by omega)
@@ -251,7 +258,8 @@ theorem mem_folds_plonky3 {maxLogArity logFinal : ℕ} (ha : 0 < maxLogArity) :
   | 0, _, _, _, f, hf => absurd hf List.not_mem_nil
   | fuel + 1, n, heights, hfit, f, hf => by
     by_cases hfin : n ≤ logFinal
-    · rw [plonky3, ite_eq_left hfin] at hf
+    · rw [plonky3.eq_def] at hf; dsimp only at hf
+      rw [ite_eq_left hfin] at hf
       exact absurd hf List.not_mem_nil
     have h1 := one_le_logArity ha (by omega) hfit
     have h2 := logArity_le maxLogArity logFinal n heights
@@ -266,7 +274,8 @@ theorem mem_folds_plonky3 {maxLogArity logFinal : ℕ} (ha : 0 < maxLogArity) :
       fun heights' hfit' f hf ↦ by
         have := mem_folds_plonky3 ha fuel _ heights' hfit' f hf
         omega
-    rw [plonky3, ite_eq_right hfin] at hf
+    rw [plonky3.eq_def] at hf; dsimp only at hf
+    rw [ite_eq_right hfin] at hf
     match heights, hfit, hhead, hrest, hf with
     | [], _, hhead, hrest, hf =>
       rcases List.mem_cons.mp hf with rfl | hf
@@ -293,11 +302,13 @@ theorem numFolds_plonky3_le {maxLogArity logFinal : ℕ} (ha : 0 < maxLogArity) 
   | 0, _, _, _ => Nat.zero_le _
   | fuel + 1, n, heights, hfit => by
     by_cases hfin : n ≤ logFinal
-    · rw [plonky3, ite_eq_left hfin, numFolds]
+    · rw [plonky3.eq_def]; dsimp only
+      rw [ite_eq_left hfin, numFolds]
       exact Nat.zero_le _
     have h1 := one_le_logArity ha (by omega) hfit
     have h2 := logArity_le maxLogArity logFinal n heights
-    rw [plonky3, ite_eq_right hfin]
+    rw [plonky3.eq_def]; dsimp only
+    rw [ite_eq_right hfin]
     match heights, hfit, h1, h2 with
     | [], _, h1, h2 =>
       have := numFolds_plonky3_le (logFinal := logFinal) ha fuel

@@ -7,6 +7,7 @@ module
 
 public import Mathlib.LinearAlgebra.Lagrange
 public import Mathlib.Algebra.MvPolynomial.SchwartzZippel
+import Mathlib.Algebra.MvPolynomial.CommRing
 public import ArkLib.Data.MvPolynomial.Degrees
 public import Mathlib.Data.FinEnum
 

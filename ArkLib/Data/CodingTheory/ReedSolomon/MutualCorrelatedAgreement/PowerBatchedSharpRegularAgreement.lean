@@ -366,7 +366,7 @@ theorem
       affineDegree ((Ideal.span {g}).comap
         (bidegreeMap (Fin (r + 1)) E
           (regularPowerBatchedCutChallengeDegree ℓ K h (τ := τ))
-          (regularPowerBatchedCutJetDegree K v (τ := τ)))) *
+          (regularPowerBatchedCutJetDegree K v (τ := τ))).toRingHom) *
         hybridDimensionSensitiveIncidenceProduct n A L k 1
           (min ((affineHilbertPolynomial (Ideal.span {g})).natDegree - 1) k + 1) := by
     apply bidegreeHypersurface_incidence_off_excluded_hybrid
@@ -384,7 +384,7 @@ theorem
   have hdegree : affineDegree ((Ideal.span {g}).comap
       (bidegreeMap (Fin (r + 1)) E
         (regularPowerBatchedCutChallengeDegree ℓ K h (τ := τ))
-        (regularPowerBatchedCutJetDegree K v (τ := τ)))) ≤
+        (regularPowerBatchedCutJetDegree K v (τ := τ))).toRingHom) ≤
       regularPowerBatchedInitialMixedDegree r ℓ K v h (τ := τ) := by
     have hrect := initialJetEquation_mem_restrictBidegree center Q h v hheight hjet
     have hdegree := affineDegree_comap_bidegreeMap_span_singleton_le ha hb hinit' hrect
@@ -400,14 +400,14 @@ theorem
   have hbound' : (S.card : ℚ) ≤ affineDegree ((Ideal.span {g}).comap
       (bidegreeMap (Fin (r + 1)) E
         (regularPowerBatchedCutChallengeDegree ℓ K h (τ := τ))
-        (regularPowerBatchedCutJetDegree K v (τ := τ)))) *
+        (regularPowerBatchedCutJetDegree K v (τ := τ))).toRingHom) *
         hybridDimensionSensitiveIncidenceProduct n A L k 1 (min r k + 1) := by
     simpa only [Nat.add_sub_cancel] using hbound
   calc
     (S.card : ℚ) ≤ affineDegree ((Ideal.span {g}).comap
         (bidegreeMap (Fin (r + 1)) E
           (regularPowerBatchedCutChallengeDegree ℓ K h (τ := τ))
-          (regularPowerBatchedCutJetDegree K v (τ := τ)))) *
+          (regularPowerBatchedCutJetDegree K v (τ := τ))).toRingHom) *
         hybridDimensionSensitiveIncidenceProduct n A L k 1 (min r k + 1) := hbound'
     _ ≤ (regularPowerBatchedInitialMixedDegree r ℓ K v h (τ := τ) : ℚ) *
         hybridDimensionSensitiveIncidenceProduct n A L k 1 (min r k + 1) :=

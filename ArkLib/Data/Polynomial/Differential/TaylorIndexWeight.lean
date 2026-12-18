@@ -94,7 +94,7 @@ theorem indexWeight_le_of_mem_universalTaylorResidual_coeff {r : ℕ} (K : ℕ) 
   have hbound := universalTaylorResidual_supportWeightOffset K center Q (m.optionElim h)
     ((mem_support_coeff_optionEquivLeft F).mp hm)
   rw [Finsupp.weight_apply, Finsupp.sum_option_index] at hbound
-  · simpa [Finsupp.weight_apply] using hbound
+  · simpa [Finsupp.weight_apply, Finsupp.applyAddHom_apply] using hbound
   · intro i
     simp
   · intro i c d

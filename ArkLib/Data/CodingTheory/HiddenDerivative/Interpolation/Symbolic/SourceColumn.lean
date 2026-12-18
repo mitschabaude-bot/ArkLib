@@ -144,8 +144,8 @@ theorem exponent_ofExponent (u : JetVariable d →₀ ℕ) :
               (Finsupp.single (some j.succ) (u (some j.succ))) := by
           apply Fintype.sum_eq_single j
           intro k hkj
-          simp [hkj]
-        _ = u (some j.succ) := by simp
+          simp [Finsupp.applyAddHom_apply, Finsupp.single_apply, Ne.symm hkj]
+        _ = u (some j.succ) := by simp [Finsupp.applyAddHom_apply]
 
 /-- Enumerate a finite set of exponent vectors as source columns. -/
 def enumerate (s : Finset (JetVariable d →₀ ℕ)) :
@@ -211,7 +211,7 @@ theorem coeff_interpolant {columns : κ → SourceColumn d} (hcolumns : Function
   · simp
   · intro k _ hkj
     rw [coeff_monomial, ite_eq_right_iff]
-    exact fun h => absurd (hcolumns (exponent_injective h)) hkj
+    exact fun h => absurd (hcolumns (exponent_injective h.symm)) hkj
   · simp
 
 /-- Source columns preserve coefficient height at every derivative order. -/

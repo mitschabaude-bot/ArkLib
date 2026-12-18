@@ -102,8 +102,10 @@ theorem powerMomentIdeal_hilbertFunction_le_weightedFinrank
   let e₀ : (MvPolynomial (PowerMomentIndex D σ) E ⧸
       powerMomentIdeal (R := E) (σ := σ) D) ≃ₐ[E]
       MvPolynomial (Option σ) E :=
-    Ideal.quotientKerAlgEquivOfSurjective
-      (powerMomentMap_surjective (R := E) (σ := σ) D hD)
+    (Ideal.quotientEquivAlgOfEq E (congrArg RingHom.ker
+      (AlgHom.toRingHom_eq_coe (powerMomentMap (R := E) (σ := σ) D)))).trans
+      (Ideal.quotientKerAlgEquivOfSurjective
+        (powerMomentMap_surjective (R := E) (σ := σ) D hD))
   let L : quotientDegreeLE (powerMomentIdeal (R := E) (σ := σ) D) N →ₗ[E]
       restrictWeightedDegree (R := E) (powerMomentWeight (σ := σ) D) (D * N) :=
     (e₀.toLinearMap.domRestrict
@@ -114,6 +116,7 @@ theorem powerMomentIdeal_hilbertFunction_le_weightedFinrank
           (mem_restrictTotalDegree (PowerMomentIndex D σ) N P).mp hP
         have he : e₀ x = powerMomentMap (R := E) D P := by
           rw [← hPx]
+          simp only [e₀, AlgEquiv.trans_apply, Ideal.quotientEquivAlgOfEq_mk]
           exact Ideal.quotientKerAlgEquivOfSurjective_mk
             (powerMomentMap_surjective (R := E) (σ := σ) D hD) P
         rw [mem_restrictWeightedDegree_iff_weightedTotalDegree_le]
@@ -221,13 +224,7 @@ theorem powerMomentIdeal_affineDegree_le
   let s := Nat.card (Option σ)
   let R : ℚ[X] := Polynomial.C (D : ℚ) * Polynomial.preHilbertPoly ℚ s 0
   have hDq : (D : ℚ) ≠ 0 := by exact_mod_cast hD.ne'
-  have hkerEq : I = RingHom.ker (powerMomentMap (R := E) (σ := σ) D) := by
-    change RingHom.ker (powerMomentMap (R := E) (σ := σ) D).toRingHom =
-      RingHom.ker (powerMomentMap (R := E) (σ := σ) D)
-    exact congrArg RingHom.ker
-      (AlgHom.toRingHom_eq_coe (powerMomentMap (R := E) (σ := σ) D))
   have hIdeg : (affineHilbertPolynomial I).natDegree = s := by
-    rw [hkerEq]
     exact natDegree_affineHilbertPolynomial_ker_of_surjective
       (powerMomentMap (R := E) (σ := σ) D)
       (powerMomentMap_surjective (R := E) (σ := σ) D hD)
@@ -414,12 +411,12 @@ theorem powerMomentMap_incidence_off_excluded
     let _ : Q.IsPrime := hQ
     have hkerQ : RingHom.ker (powerMomentMap D).toRingHom ≤ Q := by
       simpa only [P, powerMomentIdeal] using hPQ
-    have hJ : J.IsPrime := Ideal.map_isPrime_of_surjective
-      (f := (powerMomentMap D).toRingHom) (powerMomentMap_surjective D hD) hkerQ
+    have hsurj : Function.Surjective (powerMomentMap (R := E) (σ := σ) D).toRingHom :=
+      powerMomentMap_surjective D hD
+    have hJ : J.IsPrime := Ideal.map_isPrime_of_surjective hsurj hkerQ
     have hcomap : J.comap (powerMomentMap D).toRingHom = Q := by
       change (Q.map (powerMomentMap D).toRingHom).comap (powerMomentMap D).toRingHom = Q
-      rw [Ideal.comap_map_of_surjective (powerMomentMap D).toRingHom
-        (powerMomentMap_surjective D hD) Q]
+      rw [Ideal.comap_map_of_surjective (powerMomentMap D).toRingHom hsurj Q]
       apply sup_eq_left.mpr
       rw [← RingHom.ker_eq_comap_bot]
       exact hkerQ
@@ -532,11 +529,6 @@ theorem powerMomentMap_incidence_off_excluded
       change (affineHilbertPolynomial
         (RingHom.ker (powerMomentMap (R := E) (σ := σ) D).toRingHom)).natDegree =
         d + 1
-      have hkerEq : RingHom.ker (powerMomentMap (R := E) (σ := σ) D).toRingHom =
-          RingHom.ker (powerMomentMap (R := E) (σ := σ) D) := by
-        exact congrArg RingHom.ker
-          (AlgHom.toRingHom_eq_coe (powerMomentMap (R := E) (σ := σ) D))
-      rw [hkerEq]
       rw [natDegree_affineHilbertPolynomial_ker_of_surjective
         (powerMomentMap (R := E) (σ := σ) D)
         (powerMomentMap_surjective (R := E) (σ := σ) D hD)]

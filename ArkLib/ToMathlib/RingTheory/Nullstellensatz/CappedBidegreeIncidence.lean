@@ -95,13 +95,13 @@ theorem cappedBidegreeHypersurface_incidence_off_excluded_hybrid_two
   have hcuts' : ∀ i, cuts i ∈ restrictSupport F E := by
     intro i
     simpa [restrictCappedBidegree, E] using hcuts i
-  let J := (Ideal.span {g}).comap φ
+  let J := (Ideal.span {g}).comap φ.toRingHom
   let gl := monomialLift g hgAB'
   let sl := monomialLift s hs'
-  have hJ_eq : J = RingHom.ker φ ⊔ Ideal.span {gl} := by
+  have hJ_eq : J = RingHom.ker φ.toRingHom ⊔ Ideal.span {gl} := by
     dsimp only [J]
     rw [← monomialMap_monomialLift g hgAB']
-    exact Ideal.comap_span_singleton_of_surjective φ hφ gl
+    exact Ideal.comap_span_singleton_of_surjective φ.toRingHom hφ gl
   let highCuts' : List (MvPolynomial E F) :=
     highCuts.attach.map fun f ↦ monomialLift f.1 (hhigh' f.1 f.2)
   let cuts' : Fin n → MvPolynomial E F :=
@@ -127,18 +127,18 @@ theorem cappedBidegreeHypersurface_incidence_off_excluded_hybrid_two
     have hmin := ((Ideal.mem_retainedMinimalPrimes).mp hP).1
     have hbase := natDegree_affineHilbertPolynomial_ker_of_surjective φ hφ
     have hprincipal := natDegree_affineHilbertPolynomial_span_singleton_add_one hg0 hproper
-    have hgl : gl ∉ RingHom.ker φ := by
+    have hgl : gl ∉ RingHom.ker φ.toRingHom := by
       intro hmem
       change φ gl = 0 at hmem
       dsimp only [φ, gl] at hmem
       rw [monomialMap_monomialLift] at hmem
       exact hg0 hmem
-    have hkerprime : (RingHom.ker φ).IsPrime := RingHom.ker_isPrime φ
+    have hkerprime : (RingHom.ker φ.toRingHom).IsPrime := RingHom.ker_isPrime φ.toRingHom
     rw [hJ_eq] at hmin
     have hp := @MvPolynomial.principalCut_natDegree_affineHilbertPolynomial_add_one
-      F E inferInstance inferInstance (RingHom.ker φ) P hkerprime gl hgl hmin
+      F E inferInstance inferInstance (RingHom.ker φ.toRingHom) P hkerprime gl hgl hmin
     have hbase' :
-        (affineHilbertPolynomial (RingHom.ker φ)).natDegree = 3 := by
+        (affineHilbertPolynomial (RingHom.ker φ.toRingHom)).natDegree = 3 := by
       simpa only [Nat.card_eq_fintype_card, Fintype.card_option,
         Fintype.card_fin] using hbase
     have hprincipal' : (affineHilbertPolynomial (Ideal.span {g})).natDegree + 1 = 3 := by
@@ -168,7 +168,7 @@ theorem cappedBidegreeHypersurface_incidence_off_excluded_hybrid_two
       (φ := φ.toRingHom) hφ Q hQ (g := g) (s := s) (gl := gl) (sl := sl)
       (hprincipal := by
         calc
-          RingHom.ker φ ⊔ Ideal.span {gl} = J := hJ_eq.symm
+          RingHom.ker φ.toRingHom ⊔ Ideal.span {gl} = J := hJ_eq.symm
           _ ≤ P := hPJ
           _ ≤ Q := hPQ)
       (hgl := by
@@ -245,12 +245,12 @@ theorem cappedBidegreeHypersurface_incidence_off_excluded_hybrid_two
       have hprincipal := hterminal _ hK hsK hgK hhighK hdK (by rwa [hcutsEq])
       intro z hz
       have hPJ : J ≤ P := ((Ideal.mem_retainedMinimalPrimes).mp hPT₀).1.le
-      have hbaseQ : RingHom.ker φ ≤ Q := by
+      have hbaseQ : RingHom.ker φ.toRingHom ≤ Q := by
         calc
-          RingHom.ker φ ≤ RingHom.ker φ ⊔ Ideal.span {gl} := le_sup_left
+          RingHom.ker φ.toRingHom ≤ RingHom.ker φ.toRingHom ⊔ Ideal.span {gl} := le_sup_left
           _ = J := hJ_eq.symm
           _ ≤ Q := hPJ.trans hPQ
-      have hzbase : z ∈ zeroLocus F (RingHom.ker φ) :=
+      have hzbase : z ∈ zeroLocus F (RingHom.ker φ.toRingHom) :=
         zeroLocus_anti_mono hbaseQ hz.1
       obtain ⟨x, rfl⟩ := exists_monomialPoint_eq_of_mem_zeroLocus_ker
         (fun v ↦ single_mem_cappedBidegreeExponents ha hb hc v) hzbase
@@ -271,7 +271,7 @@ theorem cappedBidegreeHypersurface_incidence_off_excluded_hybrid_two
       rw [Finset.mem_image] at hz
       obtain ⟨x, hx, rfl⟩ := hz
       have hxJ : monomialPoint E x ∈ zeroLocus F J := by
-        change monomialPoint E x ∈ zeroLocus F ((Ideal.span {g}).comap φ)
+        change monomialPoint E x ∈ zeroLocus F ((Ideal.span {g}).comap φ.toRingHom)
         rw [monomialPoint_mem_zeroLocus_comap_iff
           (fun v ↦ single_mem_cappedBidegreeExponents ha hb hc v) (Ideal.span {g}) x]
         simpa [zeroLocus_span] using (hS x hx).1

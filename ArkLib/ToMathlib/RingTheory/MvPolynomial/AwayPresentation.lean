@@ -125,7 +125,8 @@ theorem awayPresentation_surjective : Function.Surjective (awayPresentation I s)
 /-- The kernel of the presentation: `MvPolynomial (Option σ) R` modulo this ideal is the
 localization (`awayPresentationEquiv`). -/
 def awayPresentationIdeal : Ideal (MvPolynomial (Option σ) R) :=
-  RingHom.ker (awayPresentation I s)
+  RingHom.ker (awayPresentation I s :
+    MvPolynomial (Option σ) R →+* Localization.Away (Ideal.Quotient.mk I s))
 
 /-- Membership in the presentation ideal is vanishing under the presentation. -/
 theorem mem_awayPresentationIdeal {p : MvPolynomial (Option σ) R} :

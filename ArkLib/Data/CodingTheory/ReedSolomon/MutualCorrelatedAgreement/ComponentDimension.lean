@@ -133,9 +133,9 @@ theorem localizedChartCoefficient_eq_jet_of_exponent
     (IsScalarTower.toAlgHom E (ChartRing r E ⧸ P) _).comp (Ideal.Quotient.mkₐ E P)
   have hg (p : ChartRing r E) :
       aeval (fun j ↦ g (MvPolynomial.X j))
-        (MvPolynomial.map (Algebra.ofId E (ChartAway P s)).toRingHom p) = g p :=
-    (MvPolynomial.aeval_map_algebraMap _ _ p).trans
-      (DFunLike.congr_fun (MvPolynomial.aeval_unique g) p).symm
+        (MvPolynomial.map (Algebra.ofId E (ChartAway P s)).toRingHom p) = g p := by
+    rw [MvPolynomial.aeval_def, MvPolynomial.eval₂_map, Algebra.algebraMap_self, RingHom.id_comp]
+    exact (DFunLike.congr_fun (MvPolynomial.aeval_unique g) p).symm
   have key := aeval_map_commonTaylorNumeratorOver_mul_pow_eq_jet (Algebra.ofId E _) center Q K τ
     hτ hK _ (IsLocalization.Away.invSelf (Ideal.Quotient.mk P s))
     (by rw [hg]; exact IsLocalization.Away.mul_invSelf (Ideal.Quotient.mk P s)) l hl

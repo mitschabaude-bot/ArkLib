@@ -61,19 +61,19 @@ def normalizeError (d : ℕ) : LocalPolynomial R d →ₐ[R] LocalPolynomial R d
 @[simp]
 theorem normalizeError_T (d : ℕ) :
     normalizeError (R := R) d (X (localT d)) = X (localT d) := by
-  simp [normalizeError, normalizeErrorImage, localT]
+  simp [normalizeError, normalizeErrorImage, localT, bind₁_X_right]
 
 /-- `normalizeError` sends `E` to `T^d E`. -/
 @[simp]
 theorem normalizeError_E (d : ℕ) :
     normalizeError (R := R) d (X (localE d)) = X (localT d) ^ d * X (localE d) := by
-  simp [normalizeError, normalizeErrorImage, localE, localAux]
+  simp [normalizeError, normalizeErrorImage, localE, localAux, bind₁_X_right]
 
 /-- `normalizeError` fixes every visible jet `Y_(j+1)`. -/
 @[simp]
 theorem normalizeError_Y (j : Fin d) :
     normalizeError (R := R) d (X (localY j)) = X (localY j) := by
-  simp [normalizeError, normalizeErrorImage, localY]
+  simp [normalizeError, normalizeErrorImage, localY, bind₁_X_right]
 
 /-- The correction involves only `T` and the visible jets, so normalization fixes it. -/
 @[simp]
@@ -97,20 +97,20 @@ def normalizedLocalSubstitution (d : ℕ) (center received : R) :
 @[simp]
 theorem normalizedLocalSubstitution_X (d : ℕ) (center received : R) :
     normalizedLocalSubstitution d center received (X none) = C center + X (localT d) := by
-  simp [normalizedLocalSubstitution, normalizedLocalImage]
+  simp [normalizedLocalSubstitution, normalizedLocalImage, bind₁_X_right]
 
 /-- The normalized substitution sends `Y₀` to `received + localCorrection d + T^(d+1) E`. -/
 @[simp]
 theorem normalizedLocalSubstitution_Y_zero (d : ℕ) (center received : R) :
     normalizedLocalSubstitution d center received (X (some 0)) =
       C received + localCorrection d + X (localT d) ^ (d + 1) * X (localE d) := by
-  simp [normalizedLocalSubstitution, normalizedLocalImage]
+  simp [normalizedLocalSubstitution, normalizedLocalImage, bind₁_X_right]
 
 /-- The normalized substitution sends `Y_(j+1)` to the local variable `Y_(j+1)`. -/
 @[simp]
 theorem normalizedLocalSubstitution_Y_succ (d : ℕ) (center received : R) (j : Fin d) :
     normalizedLocalSubstitution d center received (X (some j.succ)) = X (localY j) := by
-  simp [normalizedLocalSubstitution, normalizedLocalImage]
+  simp [normalizedLocalSubstitution, normalizedLocalImage, bind₁_X_right]
 
 /-- The normalized substitution is the unscaled substitution followed by `E ↦ T^d E`. At `Y₀`
 this is `T · T^d E = T^(d+1) E`. -/
