@@ -166,7 +166,7 @@ theorem stateRestoration_le {Input Salt W : Type} [DecidableEq Input] [Decidable
       (QueryLaw.uniform top t) hd hloss le_rfl ω s 0 _ _ node
   rw [herr, verificationGame_eq, simulateQ_map] at h
   rw [verificationGame_eq, simulateQ_map]
-  simp only [StateT.run'_map', prEvent_map] at h ⊢
+  simp only [StateT.run'_map', prEvent_map, bind_pure_comp] at h ⊢
   refine (prEvent_mono _ _ _ fun result hres => ?_).trans h
   obtain ⟨hacc, hfar⟩ := hres
   obtain ⟨w, hw⟩ := terminal_holds_of_eval top d t (inputs result.1) δ loss

@@ -103,8 +103,6 @@ theorem lossyInjectFailure_prob_le [Fintype F] [SampleableType F] {n k d : ℕ}
         (code (domain.subdomain k : Fin (2 ^ (n - k)) ↪ F) d) θ loss := by
   apply le_trans (prEvent_mono _ _ _
     (isLossyMCA_of_lossyInjectFailure domain f g hd θ loss))
-  exact le_iSup (fun U ↦ Pr{let α ←$ᵗ F}[
-    IsLossyMCA (univariatePowersGenerator F (2 ^ k))
-      (code (domain.subdomain k : Fin (2 ^ (n - k)) ↪ F) d) α U θ loss]) _
+  exact le_iSup_of_le _ le_rfl
 
 end Fri.Interaction

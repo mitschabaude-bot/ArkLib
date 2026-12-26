@@ -55,9 +55,11 @@ theorem terminalEvent_prob_le (hs : (∑ j, (s j).val) ≤ n) (θ δ loss : ℝ)
       Pr{let c ← $ᵗ ((pSpec k (ω := ω) s l).Challenge j)}[bad j st (tr.concat c)] ≤
         (challengeErrorLossy (ω := ω) s d l θ δ loss j : ENNReal) := by
     intro st hst j tr hbefore
-    exact badEvent_prob_le s d l hs θ δ loss hloss (initialOracle s st) hst j tr hbefore
+    convert badEvent_prob_le s d l hs θ δ loss hloss (initialOracle s st) hst j tr hbefore using 2
+    simp only [bind_pure_comp]; rfl
   have h := Verifier.prob_terminal_event_le_of_badEvents impl lang bad
-    (fun j ↦ (challengeErrorLossy (ω := ω) s d l θ δ loss j : ENNReal)) hb
+    (fun j ↦ (challengeErrorLossy (ω := ω) s d l θ δ loss j : ENNReal))
+    (fun st hst j tr h => by convert hb st hst j tr h using 2; simp only [bind_pure_comp])
     prover stmt hstmt wit E (fun tr he ↦ ?_) os
   · simpa only [← ENNReal.ofNNReal_finsetSum, sum_challengeErrorLossy, ENNReal.coe_add,
       ENNReal.coe_pow, ENNReal.ofReal] using h

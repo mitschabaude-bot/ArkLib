@@ -141,7 +141,8 @@ lemma rank_eq_if_subUpFull_eq (h : n ≤ m) :
    apply le_antisymm
    ·  exact Matrix.rank_le_width U
    ·  calc n = (subUpFull U (Fin.castLE h)).rank := by rw[h_sub_mat_rank]
-           _ ≤ U.rank := by exact Matrix.rank_submatrix_le U (Fin.castLE h) (Equiv.refl (Fin n))
+           _ ≤ U.rank := by
+             exact Matrix.rank_submatrix_le_of_finite_width U (Fin.castLE h) (Equiv.refl (Fin n))
 
 omit [Nontrivial F] in
 /-- cRank and Rank agree for a finite matirx -/

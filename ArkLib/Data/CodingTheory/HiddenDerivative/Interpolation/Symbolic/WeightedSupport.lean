@@ -135,7 +135,7 @@ theorem localConstraintBlock_rank_le_base_actual
         (weightedSupportLocalConstraint (R := F) (d := d) (W := W)
           (L := L) m hD 0 0)) := by
   rw [localConstraintBlock_eq_weightedSupportSubmatrix hD centers received columns hband i]
-  exact (Matrix.rank_submatrix_le _ id (weightedSupportColumnIndex hD columns hband)).trans
+  exact (Matrix.rank_submatrix_le_of_finite_width _ id (weightedSupportColumnIndex hD columns hband)).trans
     (rank_weightedSupportLocalCoordinateMatrix_le_base_actual (F := F) (d := d) (W := W)
       (L := L) m hD
       (algebraMap F[X] (RatFunc F) (Polynomial.C (centers i)))

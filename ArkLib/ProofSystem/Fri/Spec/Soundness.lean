@@ -151,11 +151,9 @@ theorem rbr_soundness_lossy (hdom : 2 ^ (∑ j, (s j).val) * d.val ≤ 2 ^ n)
     have hv : (reduction k s d hdom l).verifier.toVerifier.run stmt tr = failure :=
       OptionT.ext hrun
     rw [hv]
-    change Pr{let result ← OptionT.mk do
-      (simulateQ impl (pure none)).run' (← init)}[
-        result ∈ (outputRelation k s d hdom δ).language] = 0
-    rw [OptionT.prEvent_mk]
-    simp [StateT.run'_eq, StateT.run_pure]
+    simp only [failure, Alternative.failure, OptionT.fail]
+    erw [simulateQ_pure]
+    simp [StateT.run_pure, OptionT.prEvent_mk]
   · intro stmt hstmt j tr hbefore
     apply badEvent_prob_le s d l (round_bound hdom) θ δ loss hloss (initialOracle s stmt)
     · exact fun h ↦ hstmt (mem_inputLanguage_of_proximity s d hdom δ stmt h)

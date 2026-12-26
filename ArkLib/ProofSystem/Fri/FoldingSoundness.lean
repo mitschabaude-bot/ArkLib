@@ -142,9 +142,7 @@ theorem foldingAgreementFailure_prob_le [Fintype F] [SampleableType F]
         (code (domain.subdomain k : Fin (2 ^ (n - k)) ↪ F) d) θ := by
   apply le_trans (prEvent_mono _ _ _
     (isMCA_of_foldingAgreementFailure domain f θ))
-  exact le_iSup (fun U ↦ Pr{let α ←$ᵗ F}[
-    IsMCA (fun α (j : Fin (2 ^ k)) ↦ α ^ (j : ℕ))
-      (code (domain.subdomain k : Fin (2 ^ (n - k)) ↪ F) d) α U θ]) _
+  exact le_iSup_of_le _ le_rfl
 
 /-- The folding bound stated using the existing named powers generator, whose parameter is
 the largest exponent (one less than the number of coefficient words). -/
@@ -225,9 +223,7 @@ theorem lossyFoldingAgreementFailure_prob_le [Fintype F] [SampleableType F]
         (code (domain.subdomain k : Fin (2 ^ (n - k)) ↪ F) d) θ loss := by
   apply le_trans (prEvent_mono _ _ _
     (isLossyMCA_of_lossyFoldingAgreementFailure domain f hd θ loss))
-  exact le_iSup (fun U ↦ Pr{let α ←$ᵗ F}[
-    IsLossyMCA (fun α (j : Fin (2 ^ k)) ↦ α ^ (j : ℕ))
-      (code (domain.subdomain k : Fin (2 ^ (n - k)) ↪ F) d) α U θ loss]) _
+  exact le_iSup_of_le _ le_rfl
 
 /-- The lossy folding bound stated using the named powers generator. -/
 theorem lossyFoldingAgreementFailure_prob_le_powers [Fintype F] [SampleableType F]
